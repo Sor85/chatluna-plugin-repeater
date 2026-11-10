@@ -1,0 +1,52 @@
+{
+  "name": "chatluna-plugin-repeater",
+  "version": "0.0.1",
+  "description": "连续相同消息达到阈值时自动复读一次，支持配置复读概率和跨会话独立计数",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sor85/chatluna-plugin-repeater.git"
+  },
+  "homepage": "https://github.com/Sor85/chatluna-plugin-repeater#readme",
+  "bugs": { "url": "https://github.com/Sor85/chatluna-plugin-repeater/issues" },
+  "keywords": ["chatluna-plugin", "repeater", "onebot"],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "README.md", "LICENSE"],
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "build": "tsc --build tsconfig.json && yarn --cwd ../.. yakumo rolldown repeater",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@chatluna/schema": ">=2.0.0-alpha.0",
+    "@chatluna/satori": ">=2.0.0-alpha.0",
+    "cordis": "^4.0.0-rc.12"
+  },
+  "devDependencies": {
+    "@chatluna/permission": "workspace:*",
+    "@chatluna/schema": "workspace:*",
+    "@chatluna/satori": "workspace:*",
+    "@cordisjs/plugin-database": "4.2.0",
+    "@cordisjs/plugin-database-sqlite": "5.2.0",
+    "@satorijs/core": "~4.6.1",
+    "@types/node": "24.13.3",
+    "cordis": "4.0.0-rc.12",
+    "koishi": "npm:@koishijs/core@4.18.11",
+    "typescript": "7.0.2",
+    "vitest": "^3.2.4"
+  },
+  "cordis": {
+    "description": {
+      "zh": "连续相同消息达到阈值时按概率复读，每轮最多一次",
+      "en": "Repeat consecutive identical messages once per streak with a configurable threshold and probability"
+    },
+    "service": { "required": ["koishi"] }
+  }
+}

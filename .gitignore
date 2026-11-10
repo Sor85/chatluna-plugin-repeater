@@ -1,0 +1,13 @@
+node_modules/
+lib/
+dist/
+*.tsbuildinfo
+*.tgz
+.env
+.env.*
+.npmrc
+.local/
+.DS_Store
+.repeater-sync.json
+.playwright-cli/
+.playwright-mcp/
