@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import type { Context } from 'cordis'
 import { identityOf, routeKeyOf } from '@chatluna/satori'
 import type {} from 'koishi'
-import type { Config } from './config'
+import type { RouteSettings } from './config'
+import type { RepeaterSettings } from './settings'
 
 interface Streak {
     fingerprint: string
@@ -14,9 +15,9 @@ export class RepeatTracker {
     private readonly streaks = new Map<string, Streak>()
     private readonly seen = new Set<string>()
 
-    constructor(private readonly config: Config, private readonly random = Math.random) {}
+    constructor(private readonly random = Math.random) {}
 
-    observe(key: string, content: string, messageId?: string): boolean {
+    observe(key: string, content: string, settings: RouteSettings, messageId?: string): boolean {
         if (messageId) {
             const delivery = JSON.stringify([key, messageId])
             if (this.seen.has(delivery)) return false
@@ -45,12 +46,12 @@ export class RepeatTracker {
             if (oldest !== undefined) this.streaks.delete(oldest)
         }
         if (streak.decided) return false
-        if (++streak.count < this.config.threshold) return false
+        if (++streak.count < settings.threshold) return false
 
         // Reserve the single decision before any asynchronous send can yield.
         streak.decided = true
-        return this.config.probability === 100
-            || (this.config.probability > 0 && this.random() < this.config.probability / 100)
+        return settings.probability === 100
+            || (settings.probability > 0 && this.random() < settings.probability / 100)
     }
 
     clear() {
@@ -59,14 +60,14 @@ export class RepeatTracker {
     }
 }
 
-export function registerRepeater(ctx: Context, config: Config) {
-    const tracker = new RepeatTracker(config)
+export function registerRepeater(ctx: Context, settings: RepeaterSettings) {
+    const tracker = new RepeatTracker()
     ctx.effect(() => () => tracker.clear())
     ctx.on('attach', async (session) => {
         if (!session.userId || !session.channelId) return
         if (session.userId === session.selfId || session.event.user?.isBot) return
         if (ctx.bots.some((bot) => bot.platform === session.platform && bot.selfId === session.userId)) return
-        if (!tracker.observe(routeKeyOf(identityOf(session)), session.content ?? '', session.messageId)) return
+        if (!tracker.observe(routeKeyOf(identityOf(session)), session.content ?? '', settings.of(session), session.messageId)) return
         if (!session.elements?.length) return
 
         const sent = await session.send(session.elements)

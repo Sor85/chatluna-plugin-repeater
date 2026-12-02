@@ -31,14 +31,22 @@
   },
   "devDependencies": {
     "@chatluna/permission": "workspace:*",
+    "@chatluna/routing": "workspace:*",
     "@chatluna/schema": "workspace:*",
     "@chatluna/satori": "workspace:*",
+    "@chatluna/ui-schema-form": "workspace:*",
     "@cordisjs/plugin-database": "4.2.0",
     "@cordisjs/plugin-database-sqlite": "5.2.0",
+    "@cordisjs/unyaml": "^3.0.0",
     "@satorijs/core": "~4.6.1",
     "@types/node": "24.13.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "cordis": "4.0.0-rc.12",
+    "jsdom": "^31.0.0",
     "koishi": "npm:@koishijs/core@4.18.11",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "typescript": "7.0.2",
     "vitest": "^3.2.4"
   },
@@ -47,6 +55,6 @@
       "zh": "连续相同消息达到阈值时按概率复读，每轮最多一次",
       "en": "Repeat consecutive identical messages once per streak with a configurable threshold and probability"
     },
-    "service": { "required": ["koishi"] }
+    "service": { "required": ["koishi"], "optional": ["routing"] }
   }
 }
