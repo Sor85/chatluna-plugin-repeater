@@ -60,6 +60,36 @@ export class RepeatTracker {
     }
 }
 
+interface MessageNode<T> {
+    type: string
+    attrs: Record<string, unknown>
+    children: T[]
+}
+
+/**
+ * Adapters such as OneBot give each received image a fresh download URL (`src`/`url` with
+ * per-message `fileid`/`rkey`), while `file` carries a content-derived name. Compare images by
+ * that stable name so the same picture can form a streak; other elements stay untouched.
+ */
+function stableNode<T extends MessageNode<T>>(node: T): T {
+    const children = node.children.map(stableNode)
+    const file = node.attrs['file']
+    const image = (node.type === 'img' || node.type === 'image')
+        && typeof file === 'string' && file.trim() !== '' && file !== node.attrs['src']
+    if (!image && children.every((child, index) => child === node.children[index])) return node
+    const attrs = { ...node.attrs }
+    if (image) {
+        delete attrs['src']
+        delete attrs['url']
+    }
+    // Keep the element's prototype so its serialization matches the original format.
+    return Object.assign(Object.create(Object.getPrototypeOf(node)) as T, node, { attrs, children })
+}
+
+export function fingerprintContent<T extends MessageNode<T>>(elements: T[] | undefined, content = ''): string {
+    return elements ? elements.map(stableNode).join('') : content
+}
+
 export function registerRepeater(ctx: Context, settings: RepeaterSettings) {
     const tracker = new RepeatTracker()
     ctx.effect(() => () => tracker.clear())
@@ -67,7 +97,12 @@ export function registerRepeater(ctx: Context, settings: RepeaterSettings) {
         if (!session.userId || !session.channelId) return
         if (session.userId === session.selfId || session.event.user?.isBot) return
         if (ctx.bots.some((bot) => bot.platform === session.platform && bot.selfId === session.userId)) return
-        if (!tracker.observe(routeKeyOf(identityOf(session)), session.content ?? '', settings.of(session), session.messageId)) return
+        if (!tracker.observe(
+            routeKeyOf(identityOf(session)),
+            fingerprintContent(session.elements, session.content ?? ''),
+            settings.of(session),
+            session.messageId
+        )) return
         if (!session.elements?.length) return
 
         const sent = await session.send(session.elements)

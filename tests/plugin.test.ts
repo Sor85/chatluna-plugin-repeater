@@ -79,6 +79,32 @@ describe('宿主真实消息链', () => {
         expect(host.sent.map((message) => message.content)).toEqual([content])
     })
 
+    it('同一图片每次下载地址不同仍连续计数，复读时发送最新原元素', async () => {
+        const host = await setup({ threshold: 3 })
+        const image = (rkey: string, file = 'A1B2C3.jpg') => [
+            h.text('看'),
+            h('img', { src: `https://multimedia.nt.qq.com.cn/download?fileid=${rkey}&rkey=${rkey}`, file, subType: '1' })
+        ].join('')
+        await host.send(image('r1'))
+        await host.send(image('r2'))
+        expect(host.sent).toHaveLength(0)
+        await host.send(image('r3'))
+        expect(host.sent.map((message) => message.content)).toEqual([image('r3')])
+        await host.send(image('r4'))
+        expect(host.sent).toHaveLength(1)
+    })
+
+    it('图片文件不同或缺少稳定文件名时不视为相同消息', async () => {
+        const host = await setup({ threshold: 2 })
+        await host.send(h('img', { src: 'https://example.com/a?rkey=1', file: 'A.jpg' }).toString())
+        await host.send(h('img', { src: 'https://example.com/a?rkey=2', file: 'B.jpg' }).toString())
+        await host.send(h('img', { src: 'https://example.com/a?rkey=3' }).toString())
+        await host.send(h('img', { src: 'https://example.com/a?rkey=4' }).toString())
+        expect(host.sent).toHaveLength(0)
+        await host.send(h('img', { src: 'https://example.com/a?rkey=4' }).toString())
+        expect(host.sent).toHaveLength(1)
+    })
+
     it('同 ID 重投递不增加计数', async () => {
         const host = await setup({ threshold: 2 })
         await host.send('去重', { messageId: 'same' })
