@@ -1,6 +1,6 @@
 {
   "name": "chatluna-plugin-repeater",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "连续相同消息达到阈值时自动复读一次，支持配置复读概率和跨会话独立计数",
   "type": "module",
   "license": "MIT",
