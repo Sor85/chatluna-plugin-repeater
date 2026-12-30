@@ -1,7 +1,10 @@
 import { Context } from 'cordis'
+import Fs from '@cordisjs/fs'
+import NodeFs from '@cordisjs/fs-node'
+import { installNamespace } from 'chatluna/namespace'
 import { h, Session as SatoriSession } from '@satorijs/core'
-import Database from '@cordisjs/plugin-database'
-import SqliteDriver from '@cordisjs/plugin-database-sqlite'
+import Database from '@cordisjs/database'
+import SqliteDriver from '@cordisjs/database-sqlite'
 import Permissions from '@chatluna/permission'
 import Koishi from 'koishi'
 import * as plugin from '../../src'
@@ -26,8 +29,10 @@ export interface MessageOptions {
 
 /** Only the transport boundary is replaced; `beforePlugin` loads host services such as routing before the plugin. */
 export async function setup(config: Partial<Config> = {}, beforePlugin?: (ctx: Context) => void | Promise<void>) {
-    const ctx = new Context()
+    const ctx = installNamespace(new Context())
     hosts.push(ctx)
+    await ctx.plugin(Fs)
+    await ctx.plugin(NodeFs)
     await ctx.plugin(Database)
     await ctx.plugin(SqliteDriver, { path: ':memory:' })
     await ctx.plugin(Permissions, {})
@@ -35,7 +40,8 @@ export async function setup(config: Partial<Config> = {}, beforePlugin?: (ctx: C
     await beforePlugin?.(ctx)
     const parsed = Config.safeParse(config)
     if (!parsed.success) throw parsed.error
-    const fiber = await ctx.plugin(plugin, parsed.data)
+    const fiber = ctx.plugin(plugin, parsed.data)
+    await fiber
     const sent: { platform: string, selfId: string, channelId: string, content: string }[] = []
     let sequence = 0
     let failSend = false

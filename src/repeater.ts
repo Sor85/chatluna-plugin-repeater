@@ -1,3 +1,4 @@
+import { loggerOf } from '@chatluna/utils'
 import { createHash } from 'node:crypto'
 import type { Context } from 'cordis'
 import { identityOf, routeKeyOf } from '@chatluna/satori'
@@ -106,6 +107,6 @@ export function registerRepeater(ctx: Context, settings: RepeaterSettings) {
         if (!session.elements?.length) return
 
         const sent = await session.send(session.elements)
-        if (!sent?.length) ctx.logger.warn('Failed to repeat message')
+        if (!sent?.length) loggerOf(ctx).warn('Failed to repeat message')
     })
 }

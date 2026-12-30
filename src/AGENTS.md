@@ -4,7 +4,7 @@
 
 - `index.ts` 只声明入口和依赖；配置使用 `@chatluna/schema`，会话取值放在 `settings.ts`，消息行为放在 `repeater.ts`。
 - 配置分两处，同一字段只出现在一处：阈值和概率只影响单个会话，属于会话级（`RouteSettings`）；`enableConversationSettings`（「按会话设置」，默认关闭）留在插件设置基础组。新增字段先按此归类。
-- 开关关闭时会话级字段显示在插件设置，所有会话使用插件配置，不注册路由命名空间、不读取规则；开启时在 `ctx.inject(['routing'])` 中以 `ctx.routing.define('repeater', { applies: 'live', ui: { tab: 'rules.plugins' } })` 注册到对话设置，插件配置中的同名取值作为 `routeSchema` 默认值。不自动写入规则；关闭后宿主保留规则中的取值，重新开启即恢复。
+- 开关关闭时会话级字段显示在插件设置，所有会话使用插件配置，不注册路由命名空间、不读取规则；开启时在 `ctx.inject(['routing'])` 中以 `ctx.chatluna.routing.define('repeater', { applies: 'live', ui: { tab: 'rules.plugins' } })` 注册到对话设置，插件配置中的同名取值作为 `routeSchema` 默认值。不自动写入规则；关闭后宿主保留规则中的取值，重新开启即恢复。
 - 插件 `Config` 的会话级组是按开关取分支的 union：`false` 分支显示「复读设置」组，`true` 分支同一批字段各自 `.hidden()`。分支本身不能 `.hidden()`：宿主表单选分支前丢弃隐藏分支，只剩一个分支时匹配失败会退回显示全部分支。开关标记放在组内同一个 `Schema.object` 里，标题只声明一次；两分支共用字段名，切换开关不丢失取值。NaN 校验 `.checked()` 放在整个 union 上，不放在分支上：表单同样丢弃 `transform` 分支。
 - `RepeaterSettings.of(session)` 是会话取值的唯一入口，每条消息读取 `routing.resolve(routing.matchInput(session))`，不在注册时缓存，规则修改即时生效；读 `Resolution.values` 而非 `get`，避免命名空间未注册时抛错。开关关闭或路由服务缺失时只用插件配置；规则取值非法时记录警告并回退插件配置。`RuleValueMap` 用模块增强声明，不用类型断言。
 - `Config` 保持 `object`、`intersect` 或 `union` 根节点，额外 `.checked()` 放在内部节点（见 `config.ts`）。当前宿主插件设置页按根节点类型选择表单，根 `transform` 会退回 YAML；不能为了额外校验让原生配置表单失效。

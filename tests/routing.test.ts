@@ -20,7 +20,7 @@ const withRules = (rules: unknown[]) => async (ctx: Context) => {
 describe('对话设置按会话覆盖', () => {
     it('注册到插件标签页，插件配置作为未设置时的默认值，卸载后移除', async () => {
         const host = await setup({ enableConversationSettings: true, threshold: 5, probability: 40 }, withRules([]))
-        const decl = host.ctx.routing.namespace('repeater')
+        const decl = host.ctx.chatluna.routing.namespace('repeater')
         expect(decl).toMatchObject({ tab: 'rules.plugins', applies: 'live' })
         expect(decl?.schema.meta.label).toBe('复读')
         expect(decl?.schema.parse({})).toEqual({ threshold: 5, probability: 40 })
@@ -33,12 +33,12 @@ describe('对话设置按会话覆盖', () => {
             }
         }
         await host.fiber.dispose()
-        expect(host.ctx.routing.namespace('repeater')).toBeUndefined()
+        expect(host.ctx.chatluna.routing.namespace('repeater')).toBeUndefined()
     })
 
     it('按会话设置关闭时不注册命名空间，所有会话使用插件设置', async () => {
         const host = await setup({ threshold: 2 }, withRules([rule('single', '2000', { threshold: 1 })]))
-        expect(host.ctx.routing.namespace('repeater')).toBeUndefined()
+        expect(host.ctx.chatluna.routing.namespace('repeater')).toBeUndefined()
         await host.send('关闭')
         expect(host.sent).toHaveLength(0)
         await host.send('关闭')
@@ -73,7 +73,7 @@ describe('对话设置按会话覆盖', () => {
         const host = await setup({ enableConversationSettings: true, threshold: 3 }, withRules([rule('group', '2000', {})]))
         await host.send('第一轮')
         expect(host.sent).toHaveLength(0)
-        await host.ctx.routing.patch('group', 'repeater', { threshold: 1 })
+        await host.ctx.chatluna.routing.patch('group', 'repeater', { threshold: 1 })
         await host.send('第二轮')
         expect(host.sent.map((message) => message.content)).toEqual(['第二轮'])
     })

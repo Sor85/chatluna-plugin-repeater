@@ -1,3 +1,4 @@
+import { loggerOf } from '@chatluna/utils'
 import type { Context } from 'cordis'
 import type { Schema } from '@chatluna/schema'
 import type { Resolution } from '@chatluna/routing'
@@ -19,7 +20,7 @@ export class RepeaterSettings {
 
     /** Shows the namespace under 对话设置 → 插件; the owner's disposal removes it. */
     register(ctx: Context) {
-        ctx.routing.define(ROUTE_NAMESPACE, {
+        ctx.chatluna.routing.define(ROUTE_NAMESPACE, {
             schema: this.schema.extra('label', '复读'),
             applies: 'live',
             ui: { tab: 'rules.plugins' }
@@ -29,7 +30,7 @@ export class RepeaterSettings {
     /** Read per message so rule edits apply without a reload. */
     of(session: Session): RouteSettings {
         // Rules only apply while 按会话设置 is on; values saved meanwhile stay in the rules for when it is turned back on.
-        const routing = this.config.enableConversationSettings ? this.ctx.get('routing') : undefined
+        const routing = this.config.enableConversationSettings ? this.ctx.get('chatluna:routing') : undefined
         return this.resolve(routing?.resolve(routing.matchInput(session)))
     }
 
@@ -40,7 +41,7 @@ export class RepeaterSettings {
         const input = typeof values === 'object' && values !== null && !Array.isArray(values) ? { ...values } : {}
         const parsed = this.schema.safeParse(input)
         if (parsed.success) return parsed.data
-        this.ctx.logger.warn('Invalid repeater rule values, using plugin settings: %s', parsed.error)
+        loggerOf(this.ctx).warn('Invalid repeater rule values, using plugin settings: %s', parsed.error)
         return { threshold: this.config.threshold, probability: this.config.probability }
     }
 }
