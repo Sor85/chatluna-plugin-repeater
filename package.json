@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sor85/chatluna-plugin-repeater.git"
+    "url": "git+https://github.com/sor85-chatluna-plugins/chatluna-plugin-repeater.git"
   },
-  "homepage": "https://github.com/Sor85/chatluna-plugin-repeater#readme",
-  "bugs": { "url": "https://github.com/Sor85/chatluna-plugin-repeater/issues" },
+  "homepage": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-repeater#readme",
+  "bugs": { "url": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-repeater/issues" },
   "keywords": ["chatluna-plugin", "repeater", "onebot"],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
