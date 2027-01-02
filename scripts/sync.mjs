@@ -33,7 +33,7 @@ async function collect(directory, prefix = '') {
     return files
 }
 const files = []
-for (const name of ['src', 'tests', 'scripts', 'package.json', 'tsconfig.json', 'tsconfig.check.json', 'vitest.config.ts', 'README.md', 'LICENSE', 'AGENTS.md', '.gitignore']) {
+for (const name of ['src', 'tests', 'scripts', 'package.json', 'tsconfig.json', 'tsconfig.check.json', 'vitest.config.ts', 'README.md', 'CHANGELOG.md', 'LICENSE', 'AGENTS.md', '.gitignore']) {
     const path = join(source, name)
     const stat = await lstat(path)
     if (stat.isSymbolicLink()) throw new Error(`源码不允许符号链接：${name}`)

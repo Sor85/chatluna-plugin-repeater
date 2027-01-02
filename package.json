@@ -17,7 +17,7 @@
     ".": { "types": "./lib/index.d.ts", "default": "./lib/index.js" },
     "./package.json": "./package.json"
   },
-  "files": ["lib", "README.md", "LICENSE"],
+  "files": ["lib", "README.md", "CHANGELOG.md", "LICENSE"],
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "build": "tsc --build tsconfig.json && yarn --cwd ../.. yakumo rolldown repeater",

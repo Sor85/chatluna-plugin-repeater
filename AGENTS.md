@@ -15,8 +15,9 @@ ChatLuna v2 连续消息复读插件，独立源码目录，MIT 协议。通过�
 
 ## 发布
 
+- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。`scripts/publish.mjs` 只用于 `--dry-run` 演练或 Actions 不可用时的应急发布：它发布后也会推送标签，会再触发一次 Actions 并因版本已存在而失败。
 - 在源码目录运行 `node scripts/publish.mjs`；`--dry-run` 只演练、不发布或推送 tag，`--help` 查看参数。版本取 `package.json`，脚本不自动加版本号。
-- 宿主默认相对源码目录的 `../../chatluna-v2-mirror`，可用 `CHATLUNA_V2_ROOT` 覆盖。不要在源码目录安装依赖，也不通过 CI 发布私有 workspace 依赖。
+- 宿主默认相对源码目录的 `../../chatluna-v2-mirror`，可用 `CHATLUNA_V2_ROOT` 覆盖。不要在源码目录安装依赖。
 - 正式发布前提交并推送版本变更，使用 `npm login` 登录；启用两步验证时支持 `--otp=<六位验证码>`。凭据不入库，OTP 不写入日志。
 - 脚本要求独立仓库、工作区干净、非 detached HEAD、版本 tag 不存在；正式发布还要求当前 HEAD 与 `origin/<分支>` 一致。流程：同步 → 清空副本 `lib`、`dist`、`tsconfig.tsbuildinfo` → 类型检查、构建、测试 → `yarn pack` → 解压后从目录 `npm publish --access public` → 为所发布提交打版本 tag 并推送。
 - `alpha`、`beta`、`rc`、`next` 预发布版本使用对应 npm dist-tag。演练跳过远程同步和 npm 登录检查，不要求配置 origin；临时包与解压目录保留供检查。

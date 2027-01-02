@@ -33,8 +33,9 @@ function setup(version = '0.0.1') {
         copyFileSync(fileURLToPath(new URL(`../scripts/${file}`, import.meta.url)), join(source, 'scripts', file))
     }
     const files = {
-        'package.json': JSON.stringify({ name: 'chatluna-plugin-repeater', version, type: 'module', files: ['lib', 'README.md', 'LICENSE'] }),
+        'package.json': JSON.stringify({ name: 'chatluna-plugin-repeater', version, type: 'module', files: ['lib', 'README.md', 'CHANGELOG.md', 'LICENSE'] }),
         'README.md': '# 发布测试夹具\n',
+        'CHANGELOG.md': '# 更新日志\n',
         'LICENSE': 'MIT\n',
         'AGENTS.md': '# 测试夹具\n',
         '.gitignore': '.local/\n',

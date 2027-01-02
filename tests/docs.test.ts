@@ -16,9 +16,9 @@ describe('项目说明与发布边界', () => {
         expect(registered).toEqual(actual.sort())
         for (const path of registered) expect(await readFile(new URL(path, root), 'utf8')).toContain('根 `AGENTS.md`')
     })
-    it('仅发布构建产物、说明与许可证，不打包测试和凭据', async () => {
+    it('仅发布构建产物、说明、更新日志与许可证，不打包测试和凭据', async () => {
         const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
-        expect(pkg.files).toEqual(['lib', 'README.md', 'LICENSE'])
+        expect(pkg.files).toEqual(['lib', 'README.md', 'CHANGELOG.md', 'LICENSE'])
         expect(pkg.license).toBe('MIT')
         expect(fileURLToPath(root)).toContain('repeater')
     })

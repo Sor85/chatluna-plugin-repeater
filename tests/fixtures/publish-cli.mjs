@@ -33,7 +33,7 @@ if (command === 'npm') {
         const stage = mkdtempSync(join(dirname(args[2]), 'contents-'))
         const packageDir = join(stage, 'package')
         mkdirSync(packageDir)
-        for (const file of ['package.json', 'README.md', 'LICENSE']) copyFileSync(file, join(packageDir, file))
+        for (const file of ['package.json', 'README.md', 'CHANGELOG.md', 'LICENSE']) copyFileSync(file, join(packageDir, file))
         cpSync('lib', join(packageDir, 'lib'), { recursive: true })
         execFileSync('tar', ['-czf', args[2], '-C', stage, 'package'])
     } else assert.ok(['typecheck', 'test'].includes(args[0]))
